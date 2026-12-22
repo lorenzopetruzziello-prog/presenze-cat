@@ -6,7 +6,8 @@
  *
  * Proprietà dello script (Impostazioni progetto > Proprietà script):
  *   FOGLIO   id del foglio Google
- *   PAROLA   la parola d'ordine da scrivere nel sito (almeno 8 caratteri)
+ *   PAROLA   facoltativa. Se manca il sito è ad accesso libero; se un giorno la si aggiunge,
+ *            il sito la chiede da subito a tutti, senza toccare il codice.
  *
  * Struttura di ogni scheda il cui nome comincia con CAT:
  *   A Sett. | B Data | C Giorno | D Allenamento | E... atleti | colonna Note
@@ -27,14 +28,14 @@ function doGet() {
 }
 
 function doPost(e) {
-  var req;
-  try { req = JSON.parse(e.postData.contents); } catch (err) { req = null; }
+  var req, testo = (e && e.postData && e.postData.contents) || '';
+  if (testo.length > 20000) return errore_('dati', 'Richiesta troppo lunga');
+  try { req = JSON.parse(testo); } catch (err) { req = null; }
   if (!req || typeof req !== 'object') return errore_('dati', 'Richiesta non leggibile');
 
   var prop = PropertiesService.getScriptProperties();
   var parola = prop.getProperty('PAROLA') || '';
-  if (parola.length < 8) return errore_('config', 'Manca la parola d\'ordine nelle proprietà dello script (almeno 8 caratteri)');
-  if (String(req.parola || '') !== parola) {
+  if (parola && String(req.parola || '') !== parola) {
     Utilities.sleep(1000);
     return errore_('parola', 'Parola d\'ordine sbagliata');
   }

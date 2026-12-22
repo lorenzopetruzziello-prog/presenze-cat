@@ -1,5 +1,5 @@
 /* Il sito si apre anche senza rete. Con la rete vince sempre la versione pubblicata. */
-var CACHE = 'presenze-cat-1';
+var CACHE = 'presenze-cat-2';
 var FILE = ['./', 'stile.css', 'config.js', 'logica.js', 'app.js', 'fonts/archivo.woff2', 'icone/icona.svg', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILE); }).then(function () { return self.skipWaiting(); }));

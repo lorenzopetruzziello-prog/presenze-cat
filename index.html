@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Presenze CAT Vivisport</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FF8C00">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EEF1F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12161C" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Presenze">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone/icona.svg" type="image/svg+xml">
@@ -15,93 +17,79 @@
 </head>
 <body>
 
-<section class="accesso" id="accesso" hidden>
-  <form id="formAccesso">
-    <p class="marchio">Vivisport</p>
-    <h1>Presenze nuoto</h1>
-    <label for="parola">Parola d'ordine</label>
-    <input type="password" id="parola" autocomplete="current-password" required aria-describedby="erroreAccesso">
-    <p class="errore" id="erroreAccesso" role="alert"></p>
-    <button class="primario" id="entra">Entra</button>
-  </form>
-  <div class="corda" id="cordaAccesso" aria-hidden="true"></div>
-</section>
+<form class="accesso" id="accesso" hidden>
+  <p class="marchio">Vivisport</p>
+  <h1>Presenze nuoto</h1>
+  <label for="parola">Parola d'ordine</label>
+  <input type="password" id="parola" autocomplete="current-password" required aria-describedby="erroreAccesso">
+  <p class="errore" id="erroreAccesso" role="alert"></p>
+  <button class="pieno" id="entra">Entra</button>
+</form>
 
-<div id="app" hidden>
-  <header class="testata">
-    <div class="barra">
-      <p class="marchio">Vivisport</p>
+<div id="app">
+  <header class="barra" id="barra">
+    <div>
+      <p class="marchio" id="marchio">Vivisport</p>
+      <p class="mini" id="mini" aria-hidden="true"></p>
       <nav class="schede" aria-label="Sezioni">
-        <button data-vai="appello" aria-current="page">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M8.5 13l2.3 2.3 4.7-4.8"/></svg>Appello</button>
-        <button data-vai="grafico">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M6 20v-7M12 20V5M18 20v-10"/></svg>Grafico</button>
-        <button data-vai="classifica">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h8M10 18h5M4 5l1.5-1v5M3.5 14.5c0-2 3-2 3-.2 0 1.2-3 2.2-3 3.7h3.2"/></svg>Classifica</button>
+        <button data-vai="appello" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5V3h6v1.5M5 6.5A2 2 0 0 1 7 4.5h10a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8.5 13l2.3 2.3 4.7-4.8"/></svg>Appello</button>
+        <button data-vai="grafico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-7"/></svg>Grafico</button>
+        <button data-vai="classifica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h8M10 18h5M4 6h.01M4 12h.01M4 18h.01"/></svg>Classifica</button>
       </nav>
       <button class="stato" id="stato"><i></i><span id="statoTesto" role="status">Collegamento</span></button>
     </div>
+  </header>
 
+  <div class="testa">
     <nav class="categorie" id="categorie" aria-label="Categorie" hidden></nav>
-
-    <div class="dataRiga" id="dataRiga">
-      <h1 id="titolo">Un attimo</h1>
+    <div class="titoloRiga">
+      <h1 id="titolo" tabindex="-1">Presenze</h1>
       <button class="tornaOggi" id="tornaOggi" hidden>Vai a oggi</button>
-      <label class="calendario" title="Scegli una data">
+      <label class="calendario" id="calendario" title="Scegli una data">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
         <input type="date" id="data" aria-label="Scegli una data">
       </label>
     </div>
-    <div class="giorni" id="giorni" role="group" aria-label="Giorni della stagione"></div>
-
-    <div class="titoloVista" id="titoloVista" hidden></div>
-  </header>
-
-  <div class="bordo" id="bordo">
-    <div class="corda" id="corda" aria-hidden="true"></div>
-    <dl class="conteggi" id="conteggi" aria-live="polite"></dl>
+    <div class="giorni" id="giorni" role="group" aria-label="Giorni della stagione: usa le frecce per spostarti"></div>
   </div>
 
-  <main>
-    <section id="v-appello">
-      <div class="azioni">
-        <button id="tutti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5 7 17 17 7M12 16l1 1 9.5-9.5"/></svg>Tutti presenti</button>
-        <button id="azzera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>Azzera</button>
+  <div class="corpo" id="corpo">
+    <aside class="lato" id="lato" aria-label="Riepilogo">
+      <section class="riepilogo" id="riepilogo"></section>
+      <button class="tenue largo" id="apriGiornata" hidden>Apri la giornata</button>
+      <div class="azioni" id="azioni">
+        <button class="tenue" id="tutti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5 7 17 17 7M12 16l1 1 9.5-9.5"/></svg>Tutti presenti</button>
+        <button class="tenue" id="azzera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>Azzera</button>
       </div>
-      <ul class="lista" id="lista"></ul>
-      <div class="nota" id="riquadroNota">
-        <label for="nota">Note della giornata</label>
-        <textarea id="nota" rows="3" maxlength="2000" placeholder="Infortuni, ritardi, lavoro svolto, assenze giustificate"></textarea>
+      <div class="proposta" id="proposta" hidden>
+        <p id="propostaTesto"></p>
+        <div><button class="tenue" id="scarta">Scarta</button><button class="pieno" id="confermaAppello"></button></div>
       </div>
-    </section>
+    </aside>
 
-    <section id="v-grafico" hidden>
-      <div class="grafico" id="grafico"></div>
-      <div class="dettaglio" id="dettaglio" aria-live="polite"></div>
-    </section>
-
-    <section id="v-classifica" hidden>
-      <div class="filtri" id="filtri" role="group" aria-label="Filtra gli atleti">
-        <button data-f="tutti" aria-pressed="true">Tutti</button>
-        <button data-f="sotto" aria-pressed="false">Sotto il 70%</button>
-        <button data-f="sopra" aria-pressed="false">Dal 70% in su</button>
-      </div>
-      <ol class="lista rango" id="rango"></ol>
-      <p class="spiega">La percentuale guarda gli allenamenti delle ultime 6 settimane in cui l'atleta è segnato: le caselle vuote non contano, un giorno di malattia vale un terzo di presenza.</p>
-      <button class="esci" id="esci">Esci da questo dispositivo</button>
-    </section>
-  </main>
+    <main id="contenuto">
+      <section id="v-appello">
+        <p class="colonne" id="colonne" aria-hidden="true"><span>Pres.</span><span>Ass.</span><span>Mal.</span></p>
+        <ul class="lista" id="lista"></ul>
+        <div class="nota" id="riquadroNota">
+          <label for="nota">Note della giornata</label>
+          <textarea id="nota" rows="3" maxlength="2000" placeholder="Infortuni, ritardi, lavoro svolto, assenze giustificate"></textarea>
+        </div>
+      </section>
+      <section id="v-grafico" hidden><div class="grafico" id="grafico"></div></section>
+      <section id="v-classifica" hidden>
+        <div class="filtri" id="filtri" role="group" aria-label="Filtra gli atleti">
+          <button data-f="tutti" aria-pressed="true">Tutti</button><button data-f="sotto" aria-pressed="false">Sotto il 70%</button><button data-f="sopra" aria-pressed="false">Dal 70% in su</button>
+        </div>
+        <ol class="lista rango" id="rango"></ol>
+        <p class="spiega">La percentuale guarda gli allenamenti delle ultime 6 settimane in cui l'atleta è segnato: le caselle vuote non contano, un giorno di malattia vale un terzo di presenza.</p>
+      </section>
+    </main>
+  </div>
 </div>
 
-<dialog id="atleta" class="foglio" aria-labelledby="atletaNome"></dialog>
-
-<dialog id="conferma" class="avviso" aria-labelledby="confermaTitolo">
-  <h2 id="confermaTitolo"></h2>
-  <p id="confermaTesto"></p>
-  <div><button id="confermaNo">Annulla</button><button class="pericolo" id="confermaSi"></button></div>
-</dialog>
-
-<div class="messaggio" id="messaggio" role="status"></div>
+<dialog id="atleta" aria-labelledby="atletaNome"></dialog>
+<div class="messaggio" id="messaggio"><span id="messaggioTesto" role="status"></span><button id="annulla" hidden>Annulla</button></div>
 
 <noscript>Per usare le presenze serve JavaScript attivo.</noscript>
 <script src="config.js"></script>

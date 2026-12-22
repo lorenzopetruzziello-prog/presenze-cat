@@ -30,7 +30,8 @@
     var parole = m[1].split(' ').filter(Boolean), i = 0;
     while (i < parole.length && parole[i] === parole[i].toUpperCase()) i++;
     if (!i) i = 1;
-    return { cognome: parole.slice(0, i).join(' '), nome: parole.slice(i).join(' '), sigla: (m[2] || '').trim() };
+    var cognome = parole.slice(0, i).join(' ').toLowerCase().replace(/(^|[\s'’-])(\S)/g, function (_, a, b) { return a + b.toUpperCase(); });
+    return { cognome: cognome, nome: parole.slice(i).join(' '), sigla: (m[2] || '').trim() };
   }
 
   /* conta gli allenamenti svolti tra dal e al (compresi); le caselle vuote non contano */
@@ -61,6 +62,29 @@
     var c = { p: 0, a: 0, m: 0, v: 0 };
     for (var i = 0; i < totale; i++) c[{ 1: 'p', 2: 'a', 3: 'm' }[s.charAt(i)] || 'v']++;
     return c;
+  }
+
+  /* ---- appello già pronto ----
+     Chi era malato resta malato; per gli altri decide l'abitudine recente, dando peso doppio allo stesso giorno
+     della settimana; chi non viene segnato da 10 allenamenti resta vuoto. È solo una proposta: va confermata. */
+  function proposta(scheda, iso) {
+    var prima = scheda.giorni.filter(function (g) { return g.t === '1' && g.d < iso; }), giorno = parti(iso).giorno;
+    var stesso = prima.filter(function (g) { return parti(g.d).giorno === giorno; });
+    if (prima.length < 5 || !stesso.length || stesso[stesso.length - 1].d < piuGiorni(iso, -28)) return null;
+    var out = {};
+    scheda.rosa.forEach(function (nome, i) {
+      function segni(gg, n) { return gg.map(function (g) { return g.s.charAt(i); }).filter(function (c) { return c === '1' || c === '2'; }).slice(-n); }
+      function pres(l) { return l.filter(function (c) { return c === '1'; }).length; }
+      var u = segni(prima, 6), s = segni(stesso, 4);
+      if (prima.slice(-10).every(function (g) { return g.s.charAt(i) === '0'; }) && prima.length >= 10) out[nome] = '0';
+      else if (prima[prima.length - 1].s.charAt(i) === '3') out[nome] = '3';
+      else out[nome] = (pres(s) * 2 + pres(u) + 1) / (s.length * 2 + u.length + 1) >= 0.5 ? '1' : '2';
+    });
+    return out;
+  }
+  /* i segni già nel foglio vincono sempre: la bozza riempie solo le caselle vuote */
+  function conBozza(s, rosa, segni) {
+    return rosa.map(function (n, i) { var c = s.charAt(i); return c !== '0' ? c : (segni[n] || '0'); }).join('');
   }
 
   /* ---- coda delle modifiche non ancora arrivate al foglio ----
@@ -101,7 +125,7 @@
   var api = {
     REGOLE: REGOLE, piuGiorni: piuGiorni, oggiRoma: oggiRoma, parti: parti, maiusc: maiusc, dataLunga: dataLunga, dataBreve: dataBreve,
     dividiNome: dividiNome, statistiche: statistiche, ultimeSettimane: ultimeSettimane, sotto: sotto, classifica: classifica,
-    conta: conta, chiave: chiave, accoda: accoda, spedito: spedito, vista: vista
+    conta: conta, chiave: chiave, proposta: proposta, conBozza: conBozza, accoda: accoda, spedito: spedito, vista: vista
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else radice.Logica = api;
 })(typeof self !== 'undefined' ? self : this);

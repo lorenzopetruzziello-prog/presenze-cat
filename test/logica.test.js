@@ -4,9 +4,9 @@ const P = 'parola-di-prova', OGGI = '2026-12-22';
 const chiedi = (f, o) => JSON.parse(f.posta({ parola: P, ...o }));
 
 test('i nomi si dividono in cognome, nome e sigla', () => {
-  assert.deepEqual(L.dividiNome('DI BITONTO Enrico (ASS)'), { cognome: 'DI BITONTO', nome: 'Enrico', sigla: 'ASS' });
-  assert.deepEqual(L.dividiNome("D'ANGELO Nicolò"), { cognome: "D'ANGELO", nome: 'Nicolò', sigla: '' });
-  assert.equal(L.dividiNome('rossi mario').cognome, 'rossi');
+  assert.deepEqual(L.dividiNome('DI BITONTO Enrico (ASS)'), { cognome: 'Di Bitonto', nome: 'Enrico', sigla: 'ASS' });
+  assert.deepEqual(L.dividiNome("D'ANGELO Nicolò"), { cognome: "D'Angelo", nome: 'Nicolò', sigla: '' });
+  assert.equal(L.dividiNome('rossi mario').cognome, 'Rossi');
 });
 test('le date non slittano con l\'ora legale e oggi è quello di Roma', () => {
   assert.equal(L.piuGiorni('2027-03-28', 1), '2027-03-29'); assert.equal(L.piuGiorni('2026-10-25', -1), '2026-10-24');
@@ -32,10 +32,10 @@ test('la coda tiene ciò che è cambiato mentre partiva l\'invio', () => {
   L.spedito(c, structuredClone(c['CAT|' + OGGI])); assert.deepEqual(c, {});
 });
 
-test('script: la parola d\'ordine è obbligatoria', () => {
+test('script: libero senza parola, chiuso se la si imposta', () => {
   const f = crea(OGGI);
   assert.equal(JSON.parse(f.posta({ azione: 'leggi' })).codice, 'parola'); assert.equal(JSON.parse(f.posta('boh')).codice, 'dati');
-  f.prop.PAROLA = ''; assert.equal(JSON.parse(f.posta({ parola: '', azione: 'leggi' })).codice, 'config');
+  f.prop.PAROLA = ''; assert.equal(JSON.parse(f.posta({ azione: 'leggi' })).ok, true); assert.equal(JSON.parse(f.posta('x'.repeat(20001))).codice, 'dati');
 });
 test('script: legge solo le schede CAT, salta colonne vuote e riepiloghi', () => {
   const f = crea(OGGI), r = chiedi(f, { azione: 'leggi' });
@@ -63,4 +63,12 @@ test('script: rifiuta date, schede e valori che non esistono senza scrivere nien
 test('una nuova scheda CAT compare da sola', () => {
   const f = crea(OGGI, [creaScheda('CAT PALESTRA', OGGI)]);
   assert.deepEqual(chiedi(f, { azione: 'leggi' }).schede.map(s => s.nome), ['CAT', 'CAT PALESTRA']);
+});
+
+test('appello pronto: malati, abitudini, giorni senza allenamento e atleti mai segnati', () => {
+  const giorni = []; for (let k = 28; k > 0; k--) { const d = L.piuGiorni(OGGI, -k), g = L.parti(d).giorno; if (g !== 'domenica') giorni.push({ d, t: '1', s: '1' + (k === 1 ? '3' : '1') + (g === 'martedì' ? '2' : '1') + '0' + '2', n: '' }); }
+  const s = { nome: 'CAT', rosa: ['A', 'B', 'C', 'D', 'E'], giorni };
+  assert.deepEqual(L.proposta(s, OGGI), { A: '1', B: '3', C: '2', D: '0', E: '2' });
+  assert.equal(L.proposta(s, '2026-12-27'), null); assert.equal(L.proposta({ ...s, giorni: giorni.slice(0, 3) }, OGGI), null);
+  assert.equal(L.conBozza('02000', s.rosa, { A: '1', B: '1' }), '12000');
 });
