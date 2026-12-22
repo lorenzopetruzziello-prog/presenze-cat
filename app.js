@@ -215,14 +215,14 @@
       $('lista').className = 'lista';
       $('lista').innerHTML = scheda.rosa.map(function (nome, i) {
         var n = L.dividiNome(nome);
-        return '<li data-i="' + i + '"><button class="chi"><span class="anello"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="q" cx="22" cy="22" r="19" pathLength="100"/></svg><span class="pc"></span></span>' +
-          '<span class="nm"><strong>' + esc(n.cognome) + '</strong><small>' + esc(n.nome) + (n.sigla ? ', ' + esc(n.sigla) : '') + '</small></span></button>' +
+        return '<li data-i="' + i + '"><button class="chi"><span class="anello" aria-hidden="true"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="q" cx="22" cy="22" r="19" pathLength="100"/></svg><span class="pc"></span></span>' +
+          '<span class="nm"><strong>' + esc(n.cognome) + '</strong><small>' + esc(n.nome) + (n.sigla ? ', ' + esc(n.sigla) : '') + '</small></span><span class="voce"></span></button>' +
           '<div class="segni" role="group" aria-label="' + esc(n.cognome + ' ' + n.nome) + '">' + ['1', '2', '3'].map(function (v) { return '<button data-v="' + v + '">' + ICO[v] + '</button>'; }).join('') + '</div></li>';
       }).join('');
     }
     Array.prototype.forEach.call($('lista').children, function (li, i) {
-      var nome = scheda.rosa[i], c = s.charAt(i), pc = st.righe[i].perc, a = li.querySelector('.anello'), prop = proposto(g, b, nome, i), n = L.dividiNome(nome);
-      li.querySelector('.chi').setAttribute('aria-label', n.cognome + ' ' + n.nome + ', ' + (pc === null ? 'ancora nessun dato' : pc + '% di presenze') + ', apri la scheda');
+      var nome = scheda.rosa[i], c = s.charAt(i), pc = st.righe[i].perc, a = li.querySelector('.anello'), prop = proposto(g, b, nome, i);
+      li.querySelector('.voce').textContent = ', ' + (pc === null ? 'ancora nessun dato' : pc + '% di presenze') + ', apri la scheda';
       li.querySelectorAll('.segni button').forEach(function (x) {
         var on = x.dataset.v === c;
         x.setAttribute('aria-pressed', on);

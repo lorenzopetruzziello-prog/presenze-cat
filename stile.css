@@ -105,7 +105,7 @@ h1 { flex: 1; min-width: 0; font-size: clamp(1.45rem, 6.9vw, 2.4rem); font-weigh
 .colonne { display: flex; justify-content: flex-end; padding-right: 3px; font-size: .8rem; font-weight: 600; color: var(--tenue); }
 .colonne span { width: 46px; text-align: center; }
 .lista li { display: flex; align-items: center; gap: 4px; min-height: 66px; border-bottom: 1px solid var(--alto); }
-.chi { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 11px; text-align: left; border-radius: 12px; }
+.chi { position: relative; flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 11px; text-align: left; border-radius: 12px; }
 .anello { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: .88rem; }
 .anello svg { position: absolute; inset: 0; width: 44px; height: 44px; stroke: var(--alto); stroke-width: 3.5; }
 .anello .q { stroke: var(--arancio); transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dasharray .3s; }
